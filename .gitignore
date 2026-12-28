@@ -1,0 +1,11 @@
+target/
+node_modules/
+dist/
+out/
+android/build/
+android/libs
+android/keys/
+android/tests/phone/target/
+android/tests/phone/stubs/out/
+android/tests/phone/stubs/stubs.jar
+android/tests/phone/src/test/resources/

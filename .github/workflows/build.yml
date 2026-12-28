@@ -1,0 +1,55 @@
+# Runs the tests and builds everything once, to show that it still builds.
+#
+# The APK from here is a TEST BUILD: it is signed with a key that is made for one run and thrown
+# away. It cannot update an app from the releases page, and the next one cannot update it either.
+# Releases are built and signed by the maintainer and are only on the releases page.
+name: Build
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: cd server && cargo test --workspace
+      - run: cd app && npm ci && npm run build
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y musl-tools gcc-aarch64-linux-gnu aapt dalvik-exchange zipalign apksigner openjdk-21-jdk openjdk-8-jre-headless maven zip unzip
+          rustup toolchain install stable --profile minimal --target x86_64-unknown-linux-musl,aarch64-unknown-linux-musl && rustup default stable
+      - run: tools/build-server.sh && tools/pack-server.sh
+      - run: cd app && npm ci && npm run build
+      - run: mvn -q -B -f android/deps.pom dependency:copy-dependencies dependency:copy@more -DoutputDirectory="$PWD/android/libs"
+      - name: Make a key for this run only
+        run: |
+          mkdir -p android/keys
+          openssl rand -hex 16 > android/keys/password.txt
+          keytool -genkeypair -keystore android/keys/harnex.keystore -storetype PKCS12 -alias harnex -keyalg RSA -keysize 3072 -validity 30 -storepass "$(cat android/keys/password.txt)" -dname "CN=Harnex Mobile TEST BUILD"
+      - run: JAVA8=/usr/lib/jvm/java-8-openjdk-amd64/jre/bin/java android/build.sh
+      - name: Name it for what it is
+        run: |
+          mkdir test-build
+          for apk in out/*.apk; do cp "$apk" "test-build/TEST-BUILD-$(basename "$apk")"; done
+          cp out/harnex-server.tar.gz test-build/TEST-BUILD-harnex-server.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TEST-BUILD-not-a-release
+          path: test-build/
+          retention-days: 7

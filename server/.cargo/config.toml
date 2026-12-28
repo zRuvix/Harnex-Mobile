@@ -1,0 +1,7 @@
+# Both server programs are fully static, so one file runs on any Linux of that CPU.
+# For arm64 on an x86 machine: apt install gcc-aarch64-linux-gnu
+[target.aarch64-unknown-linux-musl]
+linker = "rust-lld"
+[env]
+CC_aarch64_unknown_linux_musl = "aarch64-linux-gnu-gcc"
+AR_aarch64_unknown_linux_musl = "aarch64-linux-gnu-ar"

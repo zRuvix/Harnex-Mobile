@@ -1,0 +1,20 @@
+[package]
+name = "harnex-agents"
+description = "Gets, starts and talks to the coding agents of others: Claude Code, Codex and many more."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+base64.workspace = true
+libc.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+which.workspace = true
+
+[lints]
+workspace = true
