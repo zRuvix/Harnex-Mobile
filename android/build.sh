@@ -18,7 +18,8 @@ VERSION_CODE=${VERSION_CODE:-5}
 JAVA8=${JAVA8:-/usr/lib/jvm/java-8-openjdk-amd64/jre/bin/java}
 MIN=26 TARGET=35 SDK=build/sdk SERVER=../out/server
 export JAVA_TOOL_OPTIONS=
-[ "$(javac -version 2>&1 | sed 's/[^0-9]*\([0-9]*\).*/\1/')" -ge 21 ] || { echo "This needs Java 21 or newer as javac. Set JAVA_HOME and PATH to it."; exit 1; }
+JAVA=$(javac -version 2>&1 | sed -n 's/^javac \([0-9]*\).*/\1/p')
+[ "${JAVA:-0}" -ge 21 ] || { echo "This needs Java 21 or newer as javac. Set JAVA_HOME and PATH to it."; exit 1; }
 FULL=$(ls "$LIBS"/android-all-16*.jar) RES=$(ls "$LIBS"/android-all-14*.jar) OLD=$(ls "$LIBS"/android-all-10*.jar)
 RUNTIME=("$LIBS"/jsch-*.jar "$LIBS"/eddsa-*.jar)
 # A new folder for each build, so nothing old gets into the package.
