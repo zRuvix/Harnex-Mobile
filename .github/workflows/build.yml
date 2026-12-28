@@ -36,7 +36,17 @@ jobs:
           rustup toolchain install stable --profile minimal --target x86_64-unknown-linux-musl,aarch64-unknown-linux-musl && rustup default stable
       - run: tools/build-server.sh && tools/pack-server.sh
       - run: cd app && npm ci && npm run build
-      - run: mvn -q -B -f android/deps.pom dependency:copy-dependencies dependency:copy@more -DoutputDirectory="$PWD/android/libs"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: android-${{ hashFiles('android/deps.pom') }}
+      - name: Get what the Android side is built with
+        run: |
+          # A download that hangs is started again.
+          for each in 1 2 3; do
+            timeout 120 mvn -q -B -f android/deps.pom dependency:copy-dependencies dependency:copy@more -DoutputDirectory="$PWD/android/libs" && exit 0
+          done
+          exit 1
       - name: Make a key for this run only
         run: |
           mkdir -p android/keys
