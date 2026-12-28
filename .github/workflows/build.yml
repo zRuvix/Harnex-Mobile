@@ -42,7 +42,12 @@ jobs:
           mkdir -p android/keys
           openssl rand -hex 16 > android/keys/password.txt
           keytool -genkeypair -keystore android/keys/harnex.keystore -storetype PKCS12 -alias harnex -keyalg RSA -keysize 3072 -validity 30 -storepass "$(cat android/keys/password.txt)" -dname "CN=Harnex Mobile TEST BUILD"
-      - run: JAVA8=/usr/lib/jvm/java-8-openjdk-amd64/jre/bin/java android/build.sh
+      - name: Build the test APK
+        run: |
+          # The machine's own Java is older than the one Android's classes need.
+          export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+          export PATH="$JAVA_HOME/bin:$PATH"
+          android/build.sh
       - name: Name it for what it is
         run: |
           mkdir test-build
